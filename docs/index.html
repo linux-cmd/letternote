@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="A local, two-tab Socket.IO chat demo.">
+<title>LetterNote | Local chat demo</title>
+<style>
+:root{color-scheme:dark;--ink:#f2fbff;--muted:#acc6d7;--cyan:#7eebee;--line:#274959}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top right,#133546,transparent 65%),#0a1721;color:var(--ink);font:16px/1.55 system-ui,sans-serif}
+main{max-width:970px;margin:auto;padding:clamp(1.3rem,6vw,5rem) 1.3rem;display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(2rem,7vw,6rem);align-items:center}
+h1{font-size:clamp(3.1rem,8vw,6rem);line-height:1;letter-spacing:-.085em;margin:1rem 0}
+p{color:var(--muted);margin:.8rem 0 1.5rem}.label{font-size:.76rem;color:var(--cyan);font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+a,button{display:inline-block;border-radius:.65rem;padding:.65rem .95rem;font:inherit;font-weight:700}
+a{color:var(--ink);border:1px solid var(--line);text-decoration:none}a:hover{text-decoration:underline}
+[hidden]{display:none}button{background:var(--cyan);color:#102532;border:0;cursor:pointer}a:focus-visible,button:focus-visible{outline:2px solid white;outline-offset:3px}
+pre{padding:1rem;background:#0e202d;border:1px solid var(--line);border-radius:.75rem;overflow:auto;color:#d7f4fc}
+section{padding:clamp(1.1rem,4vw,2rem);background:#0e2532;border:1px solid var(--line);border-radius:1.35rem}
+h2{font-size:1rem;margin:.35rem 0 1rem}.row{padding:.55rem .8rem;margin:.45rem 0;max-width:91%;border-radius:.7rem;background:#1b3a4b}.other{margin-left:auto;background:#1b4850}.note{font-size:.82rem;margin:.8rem 0}
+#sample{min-height:9.8rem} @media(max-width:700px){main{grid-template-columns:1fr;gap:1.7rem}}
+</style>
+</head>
+<body>
+<main>
+<div>
+<span class="label">Node.js · Socket.IO · Vanilla JS</span>
+<h1>LetterNote</h1>
+<p>Two tabs. One room. See how a message makes it across a local Socket.IO connection.</p>
+<a href="https://github.com/linux-cmd/letternote#try-it-locally">Run it locally / Source</a>
+<pre><code>npm ci
+npm start</code></pre>
+</div>
+<section aria-labelledby="preview-title">
+<span class="label">Scripted preview</span>
+<h2 id="preview-title">Two browser tabs, same room</h2>
+<div id="sample" role="status">
+<div class="row">Sky: Ready to test?</div>
+<div class="row other">River: Got it.</div>
+</div>
+<button id="replay" type="button" hidden>Replay exchange</button>
+<p class="note">Sample text only. This preview has no chat server, forms, storage, or tracking code.</p>
+</section>
+</main>
+<script>
+const sample = document.querySelector('#sample')
+const replay = document.querySelector('#replay')
+replay.hidden = false
+replay.addEventListener('click', () => {
+  const lines = [['Sky connected', 'row'], ['Sky: Ready to test?', 'row'], ['River: Got it.', 'row other']]
+  sample.replaceChildren(...lines.map(([text, type]) => {
+    const element = document.createElement('div')
+    element.className = type
+    element.textContent = text
+    return element
+  }))
+})
+</script>
+</body>
+</html>

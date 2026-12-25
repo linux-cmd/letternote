@@ -1,30 +1,34 @@
 const express = require('express')
-const app = express()
-const http = require('http').createServer(app)
-const io = require('socket.io')(http, {
-  cors: {
-    origin: "*"
+const { createServer } = require('node:http')
+const path = require('node:path')
+const { Server } = require('socket.io')
+const registerChat = require('./chat')
+
+const HOST = '127.0.0.1'
+function localRequest(req) {
+  const host = req.headers.host || ''
+  return /^(?:127\.0\.0\.1|localhost)(?::\d+)?$/.test(host)
+    && (!req.headers.origin || req.headers.origin === 'http://' + host)
+}
+
+function start(port = 3000) {
+  const app = express()
+  app.use((req, res, next) => localRequest(req) ? next() : res.sendStatus(403))
+  for (const [url, file] of Object.entries({
+    '/': 'index.html',
+    '/script.js': 'script.js',
+    '/letternote_logo.png': 'letternote_logo.png'
+  })) {
+    app.get(url, (_req, res) => res.sendFile(path.join(__dirname, file)))
   }
-})
-
-const users = {}
-
-app.use(express.static(__dirname))
-
-io.on('connection', socket => {
-  socket.on('new-user', name => {
-    users[socket.id] = name
-    socket.broadcast.emit('user-connected', name)
+  const http = createServer(app)
+  const io = new Server(http, { allowRequest: (req, done) => done(null, localRequest(req)), maxHttpBufferSize: 4096 })
+  registerChat(io)
+  http.listen(port, HOST, () => {
+    if (require.main === module) console.log('LetterNote: http://' + HOST + ':' + http.address().port)
   })
-  socket.on('send-chat-message', message => {
-    socket.broadcast.emit('chat-message', { message: message, name: users[socket.id] })
-  })
-  socket.on('disconnect', () => {
-    socket.broadcast.emit('user-disconnected', users[socket.id])
-    delete users[socket.id]
-  })
-})
+  return { http, io }
+}
 
-http.listen(3000, () => {
-  console.log('Server listening on http://localhost:3000')
-})
+if (require.main === module) start()
+module.exports = { start }

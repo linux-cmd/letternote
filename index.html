@@ -4,8 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1.0">
   <title>LetterNote - Chat</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
   <link rel="icon" href="letternote_logo.png" type="image/png">
   <style>
     :root {
@@ -41,7 +39,8 @@
       padding: 2.5rem 2rem 1.5rem 2rem;
       width: 420px;
       max-width: 95vw;
-      min-height: 600px;
+      height: min(600px, calc(100dvh - 2rem));
+      box-sizing: border-box;
       display: flex;
       flex-direction: column;
       align-items: stretch;
@@ -102,6 +101,7 @@
     }
     #message-container {
       flex: 1;
+      min-height: 0;
       overflow-y: auto;
       margin-bottom: 1.2rem;
       padding: 1rem;
@@ -140,6 +140,7 @@
     }
     #message-input {
       flex: 1;
+      min-width: 0;
       padding: 0.7rem 1rem;
       border-radius: 14px;
       border: none;
@@ -198,11 +199,15 @@
       background: #00c6ff44;
       border-radius: 8px;
     }
+    #connection-status { color: #d4edf8; text-align: center; margin: 0 0 1rem; }
+    #send-button:disabled { opacity: .55; cursor: not-allowed; }
+    #send-button:focus-visible { outline: 2px solid white; outline-offset: 3px; }
+    @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; scroll-behavior: auto !important; } }
     /* Responsive */
     @media (max-width: 600px) {
       .container {
         padding: 1.2rem 0.5rem 1rem 0.5rem;
-        min-height: 80vh;
+        height: calc(100dvh - 1rem);
       }
       .header {
         font-size: 1.3rem;
@@ -213,14 +218,15 @@
 <body>
   <div class="container">
     <div class="pattern-bg"></div>
-    <div class="header">LetterNote</div>
-    <div id="message-container"></div>
+    <h1 class="header">LetterNote</h1>
+    <p id="connection-status" role="status">Connecting…</p>
+    <div id="message-container" role="log" aria-label="Chat messages"></div>
     <form id="send-container" autocomplete="off">
-      <input id="message-input" type="text" placeholder="Type your message..." autocomplete="off" required />
-      <button id="send-button" type="submit">Send</button>
+      <input id="message-input" type="text" placeholder="Type your message..." aria-label="Demo message" autocomplete="off" maxlength="500" required />
+      <button id="send-button" type="submit" disabled>Send</button>
     </form>
   </div>
-  <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+  <script src="/socket.io/socket.io.js"></script>
   <script src="script.js"></script>
 </body>
 </html>
