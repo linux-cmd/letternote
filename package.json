@@ -3,11 +3,14 @@
   "version": "1.0.0",
   "main": "index.js",
   "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/chat.test.js",
+    "test:integration": "node --test test/integration.test.js",
     "devStart": "nodemon server.js"
   },
   "author": "",
-  "license": "ISC",
-  "description": "",
+  "license": "MIT",
+  "description": "A loopback-only Socket.IO chat demo",
   "devDependencies": {
     "nodemon": "^3.1.10"
   },
