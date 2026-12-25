@@ -104,3 +104,23 @@ test('only a joined socket with a nonblank message is broadcast', () => {
   handlers['send-chat-message'](' '.repeat(501), rejected)
   assert.deepEqual(sent, [['user-connected', 'Sky']])
 })
+
+test('a second submission while awaiting an acknowledgement cannot duplicate the pending message', () => {
+  const { handlers, emitted, socket, elements, submit } = mockTab()
+  socket.connected = true
+  handlers.connect()
+  emitted[0][2](null, true)
+  elements['message-input'].value = 'sample'
+  submit()
+  submit()
+  assert.equal(emitted.length, 2)
+  assert.equal(elements['send-button'].disabled, true)
+  emitted[1][2](new Error('timeout'))
+  assert.equal(elements['send-button'].disabled, false)
+  assert.equal(elements['message-input'].value, 'sample')
+  submit()
+  assert.equal(emitted.length, 3)
+  emitted[2][2](null, true)
+  assert.equal(elements['send-button'].disabled, false)
+  assert.equal(elements['message-input'].value, '')
+})

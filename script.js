@@ -7,10 +7,12 @@ const connectionStatus = document.getElementById('connection-status')
 const alias = (prompt('Pick a demo nickname (no real names).') || '').trim().slice(0, 32) || 'Guest'
 const socket = io()
 let ready = false
+let pending = null
 
 function setConnection(connected, label) {
   ready = connected
-  sendButton.disabled = !connected
+  if (!connected) pending = null
+  sendButton.disabled = !connected || pending !== null
   connectionStatus.textContent = label
 }
 
@@ -33,9 +35,15 @@ messageForm.addEventListener('submit', event => {
   event.preventDefault()
   const draft = messageInput.value
   const message = draft.trim()
-  if (!ready || !socket.connected || !message) return
+  if (!ready || pending !== null || !socket.connected || !message) return
   const session = socket.id
+  const submission = {}
+  pending = submission
+  sendButton.disabled = true
   socket.timeout(2500).emit('send-chat-message', message, (error, accepted) => {
+    if (pending !== submission || !socket.connected || socket.id !== session) return
+    pending = null
+    sendButton.disabled = !ready
     if (error || accepted !== true) {
       if (socket.connected && socket.id === session) appendMessage('Delivery not confirmed. Your input was kept.')
       return
